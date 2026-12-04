@@ -12,9 +12,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
-/**
- * Looks up this mod's modules on the MekaSuit. All of them are registered for the body armor only.
- */
 public final class SuitModuleService {
     private static final ResourceLocation HELMET = ResourceLocation.fromNamespaceAndPath("mekanism", "mekasuit_helmet");
     private static final ResourceLocation BODYARMOR = ResourceLocation.fromNamespaceAndPath("mekanism", "mekasuit_bodyarmor");
