@@ -18,3 +18,4 @@
 - Develop on `main`; create a version branch only when maintaining another Minecraft line.
 - For nontrivial commits, use a concise Conventional Commit-style title plus a short body explaining why and the important behavior change. Do not use title-only commits for substantive work.
 - Release versions progress through `0.1.0-alpha.N`, `0.1.0-beta.N`, then `1.0.0`. Tags must be annotated and exactly match `v${minecraft_version}-${mod_version}`.
+- No comments in code. Names and structure explain it; keep one only when the code cannot be understood without it, or a file header must carry it (licence, tool directive, shebang). Never add a comment that restates a line, narrates a change or describes the setup.

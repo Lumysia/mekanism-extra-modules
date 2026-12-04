@@ -8,10 +8,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 public final class EnergyService {
-    /**
-     * Draws {@code amountFE} from the suit through the given enabled module. Draws nothing and returns false
-     * when the module is missing, disabled, or the suit cannot pay the full amount.
-     */
     public static boolean tryConsume(Player player, Holder<ModuleData<?>> module, long amountFE) {
         IModule<?> installed = SuitModuleService.enabledModule(player, module);
         if (installed == null) {

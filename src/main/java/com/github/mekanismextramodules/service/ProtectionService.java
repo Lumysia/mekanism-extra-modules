@@ -27,7 +27,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class ProtectionService {
-    /** Players whose Phase Guard was paid for on their last server tick. Runtime state only, never saved. */
     private static final Set<UUID> PHASE_ACTIVE = ConcurrentHashMap.newKeySet();
 
     @SubscribeEvent
@@ -51,7 +50,6 @@ public final class ProtectionService {
         }
     }
 
-    /** Catches damage applied without the invulnerability check, for example by other mods calling actuallyHurt. */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onDamagePre(LivingDamageEvent.Pre event) {
         if (event.getEntity() instanceof ServerPlayer player && !isCommandKill(event.getSource()) && isPhaseGuardActive(player)) {
@@ -79,7 +77,6 @@ public final class ProtectionService {
         PHASE_ACTIVE.remove(event.getEntity().getUUID());
     }
 
-    /** Called by the Draconic Evolution mixin. Returns true when the laser's direct health write must be skipped. */
     public static boolean absorbChaosLaser(Player player) {
         if (!(player instanceof ServerPlayer serverPlayer) || !isChaosAnchorActive(serverPlayer)) {
             return false;
@@ -107,7 +104,6 @@ public final class ProtectionService {
                 && isPhaseGuardActive(player);
     }
 
-    /** Shared gate: the module is enabled on the suit, the dimension allows it, and the suit requirement passes. */
     private static boolean canUse(Player player, Holder<ModuleData<?>> module) {
         return SuitModuleService.hasEnabled(player, module)
                 && isDimensionAllowed(player)
@@ -193,7 +189,6 @@ public final class ProtectionService {
         return ExtraModulesConfig.ALLOWED_DIMENSIONS.get().isEmpty() || ExtraModulesConfig.ALLOWED_DIMENSIONS.get().contains(dimension);
     }
 
-    /** /kill must always work, so server operators can still remove a protected player. */
     private static boolean isCommandKill(DamageSource source) {
         return source.is(DamageTypes.GENERIC_KILL);
     }

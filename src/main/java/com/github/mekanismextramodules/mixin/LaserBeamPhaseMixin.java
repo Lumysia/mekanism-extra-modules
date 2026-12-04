@@ -7,10 +7,6 @@ import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-/**
- * The Chaos Guardian's charged laser writes health directly and calls {@code die} itself, so neither damage nor
- * death events can stop it. Skip both calls while the target's Chaos Anchor is active.
- */
 @Mixin(targets = "com.brandon3055.draconicevolution.entity.guardian.control.LaserBeamPhase", remap = false)
 public abstract class LaserBeamPhaseMixin {
     @WrapWithCondition(
