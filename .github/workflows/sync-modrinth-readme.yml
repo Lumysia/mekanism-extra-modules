@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - README.md
+      - docs/icon.png
   workflow_dispatch:
 
 permissions:
@@ -26,7 +27,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Update Modrinth project description
+      - name: Update Modrinth project description and icon
         env:
           MODRINTH_PROJECT_ID: ${{ vars.MODRINTH_PROJECT_ID }}
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
@@ -53,39 +54,41 @@ jobs:
           import urllib.request
 
           project_id = urllib.parse.quote(os.environ["MODRINTH_PROJECT_ID"], safe="")
-          payload = json.dumps({"body": open("README.md", encoding="utf-8").read()}).encode()
-          request = urllib.request.Request(
-              f"https://api.modrinth.com/v2/project/{project_id}",
-              data=payload,
-              method="PATCH",
-              headers={
-                  "Authorization": os.environ["MODRINTH_TOKEN"],
-                  "Content-Type": "application/json",
-                  "User-Agent": "Lumysia/mekanism-extra-modules-readme-sync/1.0 (https://github.com/Lumysia/mekanism-extra-modules)",
-              },
-          )
+          base = f"https://api.modrinth.com/v2/project/{project_id}"
 
-          for attempt in range(3):
-              try:
-                  with urllib.request.urlopen(request, timeout=30) as response:
-                      if response.status != 204:
-                          print(f"Modrinth README synchronization failed with HTTP {response.status}.", file=sys.stderr)
-                          sys.exit(1)
-                  break
-              except urllib.error.HTTPError as error:
-                  status = error.code
-                  error.close()
-                  if status not in {408, 429} and status < 500:
-                      print(f"Modrinth README synchronization failed with HTTP {status}.", file=sys.stderr)
-                      sys.exit(1)
-              except (urllib.error.URLError, TimeoutError):
-                  status = None
 
-              if attempt == 2:
-                  if status is None:
-                      print("Modrinth README synchronization failed after transient request errors.", file=sys.stderr)
-                  else:
-                      print(f"Modrinth README synchronization failed with HTTP {status}.", file=sys.stderr)
-                  sys.exit(1)
-              time.sleep(attempt + 1)
+          def send(label, url, data, content_type):
+              request = urllib.request.Request(
+                  url,
+                  data=data,
+                  method="PATCH",
+                  headers={
+                      "Authorization": os.environ["MODRINTH_TOKEN"],
+                      "Content-Type": content_type,
+                      "User-Agent": "Lumysia/mekanism-extra-modules-readme-sync/1.0 (https://github.com/Lumysia/mekanism-extra-modules)",
+                  },
+              )
+              for attempt in range(3):
+                  try:
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          if response.status != 204:
+                              sys.exit(f"Modrinth {label} synchronization failed with HTTP {response.status}.")
+                      return
+                  except urllib.error.HTTPError as error:
+                      status = error.code
+                      error.close()
+                      if status not in {408, 429} and status < 500:
+                          sys.exit(f"Modrinth {label} synchronization failed with HTTP {status}.")
+                  except (urllib.error.URLError, TimeoutError):
+                      status = None
+                  if attempt == 2:
+                      if status is None:
+                          sys.exit(f"Modrinth {label} synchronization failed after transient request errors.")
+                      sys.exit(f"Modrinth {label} synchronization failed with HTTP {status}.")
+                  time.sleep(attempt + 1)
+
+
+          body = json.dumps({"body": open("README.md", encoding="utf-8").read()}).encode()
+          send("README", base, body, "application/json")
+          send("icon", f"{base}/icon?ext=png", open("docs/icon.png", "rb").read(), "image/png")
           PY
